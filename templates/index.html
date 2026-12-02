@@ -26,6 +26,61 @@
             margin: 0 auto;
         }
 
+        /* BANNER DE BIENVENIDA CON AVATAR DE ADMINISTRADOR */
+        .user-profile-bar {
+            display: none; /* Se activa al iniciar sesión */
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 5px solid var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .user-details h4 {
+            margin: 0;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .user-details span {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
         header {
             background: var(--primary);
             color: white;
@@ -157,9 +212,8 @@
         .btn-edit { background: #f59e0b; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; text-decoration: none; }
         .btn-del { background: #dc2626; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; text-decoration: none; }
 
-        /* ESTILOS EXCLUSIVOS PARA IMPRESIÓN (PDF NATIVO) */
         @media print {
-            header, .kpi-grid, .card-header, .toolbar, form, .btn-edit, .btn-del, .card-title {
+            .user-profile-bar, header, .kpi-grid, .card-header, .toolbar, form, .btn-edit, .btn-del, .card-title {
                 display: none !important;
             }
             body { background: white !important; padding: 0 !important; margin: 0 !important; }
@@ -176,6 +230,7 @@
     <!-- VENTANA EMERGENTE DE ACCESO AUTORIZADO (MODAL) -->
     <div id="modalAcceso" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; align-items: center; z-index: 999999; backdrop-filter: blur(5px);">
         <div style="background: white; padding: 30px; border-radius: 12px; text-align: center; max-width: 360px; width: 90%; border-top: 5px solid #006837; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+            <div style="font-size: 40px; margin-bottom: 10px;">🔐</div>
             <h3 style="color: #006837; margin-top: 0; font-size: 20px;">CECyTE Jalisco</h3>
             <p style="color: #333; font-size: 14px;">Ingresa tu nombre para acceder:</p>
             <input type="text" id="nombreAdmin" placeholder="Ej. Sonia, Karen o Dario" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; font-size: 14px; box-sizing: border-box;">
@@ -183,12 +238,24 @@
                 ⚠️ Nombre no autorizado. Acceso denegado.
             </div>
             <button onclick="validarAcceso()" style="width: 100%; background: #006837; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px;">
-                Aceptar
+                Ingresar al Sistema
             </button>
         </div>
     </div>
 
     <div class="container">
+        <!-- BARRA DE ADMINISTRADOR CON AVATAR -->
+        <div class="user-profile-bar" id="userBar">
+            <div class="user-info">
+                <div class="user-avatar" id="avatarBadge">S</div>
+                <div class="user-details">
+                    <h4 id="userNameGreeting">Bienvenida, Sonia</h4>
+                    <span>Administrador Autorizado • CECyTEJ</span>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="cerrarSesion()">🔒 Cambiar Usuario</button>
+        </div>
+
         <header>
             <h1>CECyTE Jalisco - Plantel 24 Puerto Vallarta (Ixtapa)</h1>
             <p>Sistema de Captura y Registro de Aspirantes a Nuevo Ingreso</p>
@@ -321,18 +388,64 @@
     </div>
 
     <script>
-        // 1. Validar Acceso por Nombre (Sonia, Karen, Dario)
+        // Configuración de Avatares por Administrador
+        const adminsData = {
+            "sonia": {
+                nombre: "Sonia",
+                saludo: "Bienvenida, Sonia 👋",
+                color: "#ec4899", // Rosa
+                iniciales: "👩‍💼"
+            },
+            "karen": {
+                nombre: "Karen",
+                saludo: "Bienvenida, Karen 👋",
+                color: "#8b5cf6", // Púrpura
+                iniciales: "👩‍💻"
+            },
+            "dario": {
+                nombre: "Dario",
+                saludo: "Bienvenido, Dario 👋",
+                color: "#0284c7", // Azul
+                iniciales: "👨‍💼"
+            }
+        };
+
+        // 1. Validar Acceso y Mostrar Avatar
         function validarAcceso() {
             let input = document.getElementById("nombreAdmin").value.trim().toLowerCase();
-            let permitidos = ["sonia", "karen", "dario"];
             let errorDiv = document.getElementById("errorMsg");
 
-            if (permitidos.includes(input)) {
+            if (adminsData[input]) {
+                let user = adminsData[input];
+                
+                document.getElementById("userNameGreeting").innerText = user.saludo;
+                let avatar = document.getElementById("avatarBadge");
+                avatar.innerText = user.iniciales;
+                avatar.style.backgroundColor = user.color;
+                
+                document.getElementById("userBar").style.display = "flex";
                 document.getElementById("modalAcceso").style.display = "none";
+                
+                sessionStorage.setItem("activeAdmin", input);
             } else {
                 errorDiv.style.display = "block";
             }
         }
+
+        function cerrarSesion() {
+            sessionStorage.removeItem("activeAdmin");
+            document.getElementById("userBar").style.display = "none";
+            document.getElementById("modalAcceso").style.display = "flex";
+            document.getElementById("nombreAdmin").value = "";
+        }
+
+        window.onload = function() {
+            let savedUser = sessionStorage.getItem("activeAdmin");
+            if (savedUser && adminsData[savedUser]) {
+                document.getElementById("nombreAdmin").value = savedUser;
+                validarAcceso();
+            }
+        };
 
         document.getElementById("nombreAdmin").addEventListener("keypress", function(event) {
             if (event.key === "Enter") {
@@ -340,7 +453,36 @@
             }
         });
 
-        // 2. Filtro de Búsqueda Dinámica
+        // 2. AUTO-SINCRONIZACIÓN EN TIEMPO REAL (Cada 5 segundos)
+        setInterval(function() {
+            let search = document.getElementById("searchInput").value;
+            let alumnoId = document.getElementById("alumnoId").value;
+            
+            // Solo actualiza si el usuario no está filtrando con el buscador ni editando un alumno
+            if (search === "" && alumnoId === "") {
+                fetch('/')
+                    .then(response => response.text())
+                    .then(html => {
+                        let parser = new DOMParser();
+                        let doc = parser.parseFromString(html, 'text/html');
+                        
+                        // Actualizar tabla de alumnos automáticamente
+                        let nuevaTabla = doc.getElementById('alumnosTable');
+                        if (nuevaTabla) {
+                            document.getElementById('alumnosTable').innerHTML = nuevaTabla.innerHTML;
+                        }
+                        
+                        // Actualizar métricas KPI en tiempo real
+                        let nuevaKpi = doc.querySelector('.kpi-grid');
+                        if (nuevaKpi) {
+                            document.querySelector('.kpi-grid').innerHTML = nuevaKpi.innerHTML;
+                        }
+                    })
+                    .catch(err => console.log("Sincronizando..."));
+            }
+        }, 5000);
+
+        // 3. Filtro de Búsqueda Dinámica
         function filterTable() {
             let input = document.getElementById("searchInput");
             let filter = input.value.toLowerCase();
@@ -363,7 +505,7 @@
             }
         }
 
-        // 3. Exportación a Excel (CSV con UTF-8)
+        // 4. Exportación a Excel (CSV UTF-8)
         function exportarExcel() {
             let table = document.getElementById("alumnosTable");
             let csv = [];
@@ -397,12 +539,12 @@
             document.body.removeChild(link);
         }
 
-        // 4. Exportación a PDF (Impresión Nativa)
+        // 5. Exportación a PDF (Impresión Nativa)
         function exportarPDF() {
             window.print();
         }
 
-        // 5. Cargar Datos en el Formulario para Editar
+        // 6. Cargar Datos para Editar
         function editarAlumno(id, nombre, apellidos, tel_alumno, tel_tutor, secundaria, colonia, carrera) {
             document.getElementById("alumnoId").value = id;
             document.getElementById("nombre").value = nombre;
